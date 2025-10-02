@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Intelligent Image Merger Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 5px;
+            height: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            margin-right: 12px;
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(79, 172, 254, 0.3);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 18px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-input-label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-input-label:hover::before {
+            left: 100%;
+        }
+
+        .merge-strategy {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .strategy-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e8ecf0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #fafbfc;
+        }
+
+        .strategy-option:hover {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #f8fbff 0%, #f0f8ff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.15);
+        }
+
+        .strategy-option.selected {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe15 0%, #00f2fe15 100%);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.2);
+        }
+
+        .strategy-option input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .strategy-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .strategy-description {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 3px;
+        }
+
+        .editing-area-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .height-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .height-control label {
+            font-size: 14px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .height-input {
+            width: 90px;
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .height-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .image-counter {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .editing-area {
+            border: 3px dashed #dee2e6;
+            border-radius: 15px;
+            min-height: 350px;
+            height: 350px;
+            position: relative;
+            background: linear-gradient(45deg, #f8f9fa 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f8f9fa 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f8f9fa 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f8f9fa 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            overflow: hidden;
+            resize: vertical;
+            transition: all 0.4s ease;
+        }
+
+        .editing-area.has-images {
+            border-style: solid;
+            border-color: #4facfe;
+            background: white;
+            box-shadow: inset 0 2px 10px rgba(79, 172, 254, 0.1);
+        }
+
+        .draggable-image {
+            position: absolute;
+            border: 3px solid transparent;
+            cursor: move;
+            user-select: none;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .draggable-image:hover {
+            border-color: #4facfe;
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+            transform: scale(1.02);
+        }
+
+        .draggable-image.selected {
+            border-color: #ff6b6b;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transform: scale(1.05);
+        }
+
+        .image-label {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(79, 172, 254, 0.3);
+            z-index: 10;
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: 3px solid white;
+            border-radius: 50%;
+            cursor: nw-resize;
+            bottom: -8px;
+            right: -8px;
+            box-shadow: 0 3px 10px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .resize-handle:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .images-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .images-list-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .image-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 2px solid transparent;
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+        
+        .image-item.dragging {
+            opacity: 0.5;
+            background: #eaf6ff;
+            cursor: grabbing;
+        }
+
+        .image-item:hover {
+            border-color: #4facfe;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.1);
+        }
+
+        .image-item.selected {
+            border-color: #ff6b6b;
+            background: linear-gradient(135deg, #ff6b6b10 0%, #ee5a2410 100%);
+        }
+
+        .image-item-info {
+            flex: 1;
+            pointer-events: none; /* Make text non-draggable */
+        }
+
+        .image-item-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .image-item-details {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-family: 'Courier New', monospace;
+        }
+
+        .image-item-coords {
+            font-size: 11px;
+            color: #6c757d;
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .image-info {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .image-info-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .image-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-label {
+            font-size: 13px;
+            color: #495057;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .control-input {
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .control-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .real-time-coords {
+            background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #2c3e50;
+            border: 1px solid #bee5eb;
+            font-weight: 500;
+        }
+
+        .merge-button, .auto-merge-button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .merge-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .auto-merge-button {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.3);
+        }
+
+        .merge-button:hover, .auto-merge-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .merge-button:disabled, .auto-merge-button:disabled {
+            background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            margin-top: 25px;
+            display: none;
+            border: 1px solid #dee2e6;
+        }
+
+        .download-button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #adb5bd;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        #mergeCanvas {
+            max-width: 100%;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #imageMapCode {
+            width: 100%;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            resize: vertical;
+            background-color: #fdfdfe;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        #copyMapButton {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #copyMapButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .auto-merge-info {
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            border: 2px solid #c3e6cb;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #155724;
+        }
+
+        .auto-merge-info strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .image-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .editing-area-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .main-container {
+                max-width: 100%;
+            }
+        }
+
+        .selection-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+            z-index: 15;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>🎨 Enhanced Image Merger</h1>
+            <p>Professional tool for merging images with precision and style</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <div class="section-title">📁 Select Images</div>
+                <div class="file-input-wrapper">
+                    <input type="file" id="imageInput" class="file-input" multiple accept="image/*">
+                    <label for="imageInput" class="file-input-label">
+                        ✨ Choose Multiple Images
+                    </label>
+                </div>
+            </div>
+
+            <div id="imagesListSection" class="section" style="display: none;">
+                <div class="images-list">
+                    <div class="images-list-title">📋 Uploaded Images (Drag to Reorder)</div>
+                    <div id="imagesList"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">⚙️ Manual Merge Strategy</div>
+                <div class="merge-strategy">
+                    <div class="strategy-option selected" data-strategy="manual">
+                        <input type="radio" name="mergeStrategy" value="manual" checked>
+                        <div>
+                            <div class="strategy-label">🎨 Manual Merge</div>
+                            <div class="strategy-description">Position and resize images manually with full control</div>
+                        </div>
+                    </div>
+                    <div class="strategy-option" data-strategy="vertical">
+                        <input type="radio" name="mergeStrategy" value="vertical">
+                        <div>
+                            <div class="strategy-label">📊 Vertical Stack</div>
+                            <div class="strategy-description">Automatically stack images vertically in sequence</div>
+                        </div>
+                    </div>
+                    <div class="strategy-option" data-strategy="horizontal">
+                        <input type="radio" name="mergeStrategy" value="horizontal">
+                        <div>
+                            <div class="strategy-label">📈 Horizontal Row</div>
+                            <div class="strategy-description">Automatically arrange images horizontally in a row</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">🖼️ Editing Area</div>
+                <div class="editing-area-controls">
+                    <div class="height-control">
+                        <label for="heightInput">Canvas Height:</label>
+                        <input type="number" id="heightInput" class="height-input" value="350" min="200" max="800">
+                        <span style="font-size: 12px; color: #666; font-weight: 500;">px</span>
+                    </div>
+                    <div id="imageCounter" class="image-counter">
+                        📷 0 images loaded
+                    </div>
+                </div>
+                <div id="editingArea" class="editing-area">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🖼️</div>
+                        <div class="empty-state-text">Select images to start editing</div>
+                    </div>
+                </div>
+                
+                <div id="imageInfo" class="image-info" style="display: none;">
+                    <div class="image-info-title">🎯 Selected Image Controls</div>
+                    <div class="image-controls">
+                        <div class="control-group">
+                            <label class="control-label">📍 X Position</label>
+                            <input type="number" id="xInput" class="control-input" min="0">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">📍 Y Position</label>
+                            <input type="number" id="yInput" class="control-input" min="0">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">📏 Width</label>
+                            <input type="number" id="widthInput" class="control-input" min="1">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">📏 Height</label>
+                            <input type="number" id="heightImageInput" class="control-input" min="1">
+                        </div>
+                    </div>
+                    <div class="real-time-coords" id="realTimeCoords">
+                        🎯 Real-time coordinates and dimensions will appear here
+                    </div>
+                </div>
+            </div>
+
+            <button id="mergeButton" class="merge-button" disabled>
+                🔄 Manual Merge Images
+            </button>
+
+            <div id="downloadSection" class="download-section">
+                <h3 style="margin-bottom: 15px; color: #2c3e50;">🎉 Merge Complete!</h3>
+                <canvas id="mergeCanvas"></canvas>
+                <div>
+                    <button id="downloadButton" class="download-button">
+                        ⬇️ Download Merged Image
+                    </button>
+                </div>
+                <div id="imageMapSection" style="margin-top: 20px; text-align: left; display: none;">
+                    <h4 style="margin-bottom: 10px; color: #2c3e50; font-weight: 700;">🖼️ HTML Image Map Code</h4>
+                    <textarea id="imageMapCode" readonly></textarea>
+                    <button id="copyMapButton">📋 Copy Code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class EnhancedImageMerger {
+            constructor() {
+                this.images = [];
+                this.selectedImage = null;
+                this.selectedIndex = -1;
+                this.isDragging = false;
+                this.isResizing = false;
+                this.dragOffset = { x: 0, y: 0 };
+                this.mergeStrategy = 'manual';
+                this.draggedElement = null; // For reordering list
+                
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('imageInput').addEventListener('change', (e) => this.handleImageSelection(e));
+                document.querySelectorAll('.strategy-option').forEach(option => {
+                    option.addEventListener('click', () => this.selectStrategy(option.dataset.strategy));
+                });
+                document.getElementById('heightInput').addEventListener('input', (e) => this.updateEditingAreaHeight(e.target.value));
+                ['xInput', 'yInput', 'widthInput', 'heightImageInput'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => this.updateImageFromInputs());
+                });
+                document.getElementById('mergeButton').addEventListener('click', () => this.mergeImages());
+                document.getElementById('downloadButton').addEventListener('click', () => this.downloadMergedImage());
+                document.getElementById('copyMapButton').addEventListener('click', () => this.copyMapCode());
+                document.addEventListener('keydown', (e) => this.handleKeyboardNavigation(e));
+
+                // Drag and drop for reordering images
+                const imagesList = document.getElementById('imagesList');
+                imagesList.addEventListener('dragstart', (e) => this.handleDragStart(e));
+                imagesList.addEventListener('dragend', () => this.handleDragEnd());
+                imagesList.addEventListener('dragover', (e) => e.preventDefault());
+                imagesList.addEventListener('drop', (e) => this.handleDrop(e));
+            }
+
+            // --- Reordering Logic ---
+            handleDragStart(e) {
+                if (e.target.classList.contains('image-item')) {
+                    this.draggedElement = e.target;
+                    setTimeout(() => e.target.classList.add('dragging'), 0);
+                }
+            }
+
+            handleDragEnd() {
+                if (this.draggedElement) {
+                    this.draggedElement.classList.remove('dragging');
+                    this.draggedElement = null;
+                }
+            }
+            
+            handleDrop(e) {
+                e.preventDefault();
+                if (!this.draggedElement) return;
+
+                const fromIndex = parseInt(this.draggedElement.dataset.imageIndex);
+                const targetItem = e.target.closest('.image-item');
+                
+                if (targetItem && targetItem !== this.draggedElement) {
+                    const toIndex = parseInt(targetItem.dataset.imageIndex);
+                    this.reorderImages(fromIndex, toIndex);
+                }
+                
+                this.draggedElement.classList.remove('dragging');
+                this.draggedElement = null;
+            }
+
+            reorderImages(oldIndex, newIndex) {
+                const [movedItem] = this.images.splice(oldIndex, 1);
+                this.images.splice(newIndex, 0, movedItem);
+                this.refreshAllImageData();
+            }
+
+            refreshAllImageData() {
+                this.images.forEach((img, index) => {
+                    img.index = index;
+                    if (img.element) {
+                        const label = img.element.querySelector('.image-label');
+                        const indicator = img.element.querySelector('.selection-indicator');
+                        if (label) label.textContent = `#${index + 1}`;
+                        if (indicator) indicator.textContent = index + 1;
+                    }
+                });
+
+                if (this.selectedImage) {
+                    this.selectedIndex = this.images.findIndex(img => img.id === this.selectedImage.id);
+                }
+                
+                this.updateImagesList();
+                this.updateImageListSelection();
+            }
+
+            // --- Keyboard Navigation ---
+            handleKeyboardNavigation(e) {
+                if (this.images.length === 0) return;
+                let nextIndex;
+                if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    nextIndex = this.selectedIndex <= 0 ? this.images.length - 1 : this.selectedIndex - 1;
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'Tab') {
+                    e.preventDefault();
+                    nextIndex = (this.selectedIndex + 1) % this.images.length;
+                }
+                if (nextIndex !== undefined) {
+                    this.selectImageByIndex(nextIndex);
+                }
+            }
+
+            selectImageByIndex(index) {
+                if (index >= 0 && index < this.images.length) {
+                    this.selectImage(this.images[index]);
+                }
+            }
+
+            // --- Core Functionality ---
+            async handleImageSelection(event) {
+                const files = Array.from(event.target.files);
+                const editingArea = document.getElementById('editingArea');
+                
+                this.images = [];
+                editingArea.innerHTML = '';
+                editingArea.classList.add('has-images');
+                document.querySelector('.empty-state')?.remove();
+                
+                for (let i = 0; i < files.length; i++) {
+                    await this.loadImage(files[i], i);
+                }
+                
+                if (this.images.length > 0) this.selectImageByIndex(0);
+                
+                this.updateMergeButtons();
+                this.updateImageInfo();
+                this.updateImagesList();
+                this.updateImageCounter();
+            }
+
+            loadImage(file, index) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const editingArea = document.getElementById('editingArea');
+                            const areaRect = editingArea.getBoundingClientRect();
+                            const aspectRatio = img.width / img.height;
+                            const maxWidth = Math.min(areaRect.width * 0.3, 150);
+                            let width = maxWidth;
+                            let height = maxWidth / aspectRatio;
+
+                            const imageData = {
+                                id: `img_${index}_${Date.now()}`,
+                                src: e.target.result,
+                                originalWidth: img.width, originalHeight: img.height,
+                                x: (index * 40) % (areaRect.width - width),
+                                y: (index * 40) % (areaRect.height - height),
+                                width: Math.round(width), height: Math.round(height),
+                                element: null, filename: file.name, index: index
+                            };
+                            this.images.push(imageData);
+                            this.createDraggableImage(imageData);
+                            resolve();
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            createDraggableImage(imageData) {
+                const editingArea = document.getElementById('editingArea');
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'draggable-image';
+                imgContainer.dataset.imageId = imageData.id;
+                imgContainer.style.left = `${imageData.x}px`;
+                imgContainer.style.top = `${imageData.y}px`;
+                imgContainer.style.width = `${imageData.width}px`;
+                imgContainer.style.height = `${imageData.height}px`;
+
+                const img = document.createElement('img');
+                img.src = imageData.src;
+                img.style.width = '100%'; img.style.height = '100%';
+                img.style.objectFit = 'contain'; img.draggable = false;
+
+                const label = document.createElement('div');
+                label.className = 'image-label';
+                label.textContent = `#${imageData.index + 1}`;
+
+                const indicator = document.createElement('div');
+                indicator.className = 'selection-indicator';
+                indicator.textContent = imageData.index + 1;
+
+                const resizeHandle = document.createElement('div');
+                resizeHandle.className = 'resize-handle';
+
+                imgContainer.append(img, label, indicator, resizeHandle);
+                editingArea.appendChild(imgContainer);
+                imageData.element = imgContainer;
+
+                this.addDragListeners(imgContainer, imageData);
+                this.addResizeListeners(resizeHandle, imageData);
+                this.addSelectionListeners(imgContainer, imageData);
+            }
+
+            // --- Event Listeners for Draggable Images ---
+            addDragListeners(element, imageData) {
+                element.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('resize-handle')) return;
+                    this.isDragging = true;
+                    this.selectImage(imageData);
+                    const rect = element.getBoundingClientRect();
+                    this.dragOffset.x = e.clientX - rect.left;
+                    this.dragOffset.y = e.clientY - rect.top;
+                    e.preventDefault();
+                });
+                document.addEventListener('mousemove', (e) => {
+                    if (!this.isDragging || this.selectedImage !== imageData) return;
+                    const editingRect = document.getElementById('editingArea').getBoundingClientRect();
+                    imageData.x = Math.max(0, Math.min(editingRect.width - imageData.width, e.clientX - editingRect.left - this.dragOffset.x));
+                    imageData.y = Math.max(0, Math.min(editingRect.height - imageData.height, e.clientY - editingRect.top - this.dragOffset.y));
+                    element.style.left = `${imageData.x}px`;
+                    element.style.top = `${imageData.y}px`;
+                    this.updateRealTimeCoords();
+                    this.updateImageListItem(imageData);
+                });
+                document.addEventListener('mouseup', () => { this.isDragging = false; });
+            }
+
+            addResizeListeners(handle, imageData) {
+                handle.addEventListener('mousedown', (e) => {
+                    this.isResizing = true;
+                    this.selectImage(imageData);
+                    e.stopPropagation(); e.preventDefault();
+                });
+                document.addEventListener('mousemove', (e) => {
+                    if (!this.isResizing || this.selectedImage !== imageData) return;
+                    const editingRect = document.getElementById('editingArea').getBoundingClientRect();
+                    imageData.width = Math.max(20, e.clientX - editingRect.left - imageData.x);
+                    imageData.height = Math.max(20, e.clientY - editingRect.top - imageData.y);
+                    imageData.element.style.width = `${imageData.width}px`;
+                    imageData.element.style.height = `${imageData.height}px`;
+                    this.updateRealTimeCoords();
+                    this.updateImageListItem(imageData);
+                });
+                document.addEventListener('mouseup', () => { this.isResizing = false; });
+            }
+
+            addSelectionListeners(element, imageData) {
+                element.addEventListener('click', () => {
+                    if (!this.isDragging && !this.isResizing) this.selectImage(imageData);
+                });
+            }
+
+            // --- UI Update Methods ---
+            selectImage(imageData) {
+                if (!imageData) return;
+                document.querySelectorAll('.draggable-image.selected').forEach(el => el.classList.remove('selected'));
+                this.selectedImage = imageData;
+                this.selectedIndex = imageData.index;
+                imageData.element.classList.add('selected');
+                this.updateImageInfo();
+                this.updateRealTimeCoords();
+                this.updateImageListSelection();
+            }
+
+            updateImageInfo() {
+                const imageInfo = document.getElementById('imageInfo');
+                if (this.selectedImage) {
+                    imageInfo.style.display = 'block';
+                    document.getElementById('xInput').value = Math.round(this.selectedImage.x);
+                    document.getElementById('yInput').value = Math.round(this.selectedImage.y);
+                    document.getElementById('widthInput').value = Math.round(this.selectedImage.width);
+                    document.getElementById('heightImageInput').value = Math.round(this.selectedImage.height);
+                } else {
+                    imageInfo.style.display = 'none';
+                }
+            }
+
+            updateRealTimeCoords() {
+                if (this.selectedImage) {
+                    const coords = document.getElementById('realTimeCoords');
+                    coords.innerHTML = `
+                        🎯 <strong>Image #${this.selectedIndex + 1}</strong> | 
+                        Pos: (${Math.round(this.selectedImage.x)}, ${Math.round(this.selectedImage.y)}) | 
+                        Size: ${Math.round(this.selectedImage.width)}×${Math.round(this.selectedImage.height)}px
+                    `;
+                }
+            }
+
+            updateImageFromInputs() {
+                if (!this.selectedImage) return;
+                const props = {
+                    x: parseInt(document.getElementById('xInput').value) || 0,
+                    y: parseInt(document.getElementById('yInput').value) || 0,
+                    width: parseInt(document.getElementById('widthInput').value) || 1,
+                    height: parseInt(document.getElementById('heightImageInput').value) || 1
+                };
+                Object.assign(this.selectedImage, props);
+                Object.assign(this.selectedImage.element.style, {
+                    left: `${props.x}px`, top: `${props.y}px`,
+                    width: `${props.width}px`, height: `${props.height}px`
+                });
+                this.updateRealTimeCoords();
+                this.updateImageListItem(this.selectedImage);
+            }
+
+            updateImagesList() {
+                const listSection = document.getElementById('imagesListSection');
+                const list = document.getElementById('imagesList');
+                if (this.images.length === 0) {
+                    listSection.style.display = 'none';
+                    return;
+                }
+                listSection.style.display = 'block';
+                list.innerHTML = '';
+                this.images.forEach((img, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'image-item';
+                    item.dataset.imageIndex = index;
+                    item.draggable = true;
+                    item.innerHTML = `
+                        <div class="image-item-info">
+                            <div class="image-item-name">#${index + 1} - ${img.filename}</div>
+                            <div class="image-item-details">Original: ${img.originalWidth}×${img.originalHeight}px</div>
+                        </div>
+                        <div class="image-item-coords">
+                            ${Math.round(img.width)}×${Math.round(img.height)}
+                        </div>
+                    `;
+                    item.addEventListener('click', () => this.selectImageByIndex(index));
+                    list.appendChild(item);
+                });
+                this.updateImageListSelection();
+            }
+
+            updateImageListItem(imageData) {
+                const item = document.querySelector(`.image-item[data-image-index="${imageData.index}"] .image-item-coords`);
+                if (item) item.textContent = `${Math.round(imageData.width)}×${Math.round(imageData.height)}`;
+            }
+
+            updateImageListSelection() {
+                document.querySelectorAll('.image-item').forEach(item => {
+                    item.classList.toggle('selected', parseInt(item.dataset.imageIndex) === this.selectedIndex);
+                });
+            }
+
+            updateImageCounter() {
+                document.getElementById('imageCounter').textContent = `📷 ${this.images.length} image${this.images.length !== 1 ? 's' : ''} loaded`;
+            }
+
+            selectStrategy(strategy) {
+                this.mergeStrategy = strategy;
+                document.querySelectorAll('.strategy-option').forEach(opt => {
+                    const isSelected = opt.dataset.strategy === strategy;
+                    opt.classList.toggle('selected', isSelected);
+                    opt.querySelector('input').checked = isSelected;
+                });
+            }
+
+            updateMergeButtons() {
+                const hasImages = this.images.length > 0;
+                document.getElementById('mergeButton').disabled = !hasImages;
+            }
+            
+            updateEditingAreaHeight(height) {
+                document.getElementById('editingArea').style.height = `${Math.max(200, Math.min(800, parseInt(height) || 350))}px`;
+            }
+
+            executeAutoMerge(strategy) {
+                const layout = strategy === 'vertical' ? this.createVerticalLayout() : this.createHorizontalLayout();
+                const canvas = this.createCanvasFromLayout(layout);
+                this.drawImagesOnCanvas(canvas.getContext('2d'), layout.imagePositions, canvas);
+            }
+            
+            createCanvasFromLayout(layout) {
+                const canvas = document.createElement('canvas');
+                canvas.width = layout.canvasWidth;
+                canvas.height = layout.canvasHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                return canvas;
+            }
+
+            createVerticalLayout() {
+                const canvasWidth = Math.max(...this.images.map(img => img.originalWidth));
+                const canvasHeight = this.images.reduce((sum, img) => sum + img.originalHeight, 0);
+                const imagePositions = [];
+                let currentY = 0;
+                this.images.forEach(img => {
+                    imagePositions.push({ ...img, targetX: (canvasWidth - img.originalWidth) / 2, targetY: currentY, targetWidth: img.originalWidth, targetHeight: img.originalHeight });
+                    currentY += img.originalHeight;
+                });
+                return { canvasWidth, canvasHeight, imagePositions };
+            }
+
+            createHorizontalLayout() {
+                const canvasHeight = Math.max(...this.images.map(img => img.originalHeight));
+                const canvasWidth = this.images.reduce((sum, img) => sum + img.originalWidth, 0);
+                const imagePositions = [];
+                let currentX = 0;
+                this.images.forEach(img => {
+                    imagePositions.push({ ...img, targetX: currentX, targetY: (canvasHeight - img.originalHeight) / 2, targetWidth: img.originalWidth, targetHeight: img.originalHeight });
+                    currentX += img.originalWidth;
+                });
+                return { canvasWidth, canvasHeight, imagePositions };
+            }
+
+            mergeImages() {
+                if (this.images.length === 0) return;
+                let layout;
+                switch (this.mergeStrategy) {
+                    case 'vertical': layout = this.createVerticalLayout(); break;
+                    case 'horizontal': layout = this.createHorizontalLayout(); break;
+                    case 'manual':
+                    default:
+                        let maxX = 0, maxY = 0;
+                        this.images.forEach(img => {
+                            maxX = Math.max(maxX, img.x + img.width);
+                            maxY = Math.max(maxY, img.y + img.height);
+                        });
+                        layout = {
+                            canvasWidth: maxX, canvasHeight: maxY,
+                            imagePositions: this.images.map(img => ({ ...img, targetX: img.x, targetY: img.y, targetWidth: img.width, targetHeight: img.height }))
+                        };
+                        break;
+                }
+                const canvas = this.createCanvasFromLayout(layout);
+                this.drawImagesOnCanvas(canvas.getContext('2d'), layout.imagePositions, canvas);
+            }
+            
+            drawImagesOnCanvas(ctx, imagePositions, finalCanvas) {
+                let loadedCount = 0;
+                imagePositions.forEach(imgData => {
+                    const img = new Image();
+                    img.onload = () => {
+                        ctx.drawImage(img, imgData.targetX, imgData.targetY, imgData.targetWidth, imgData.targetHeight);
+                        if (++loadedCount === imagePositions.length) {
+                            this.generateImageMap(imagePositions);
+                            this.showMergedResult(finalCanvas);
+                        }
+                    };
+                    img.src = imgData.src;
+                });
+            }
+
+            // --- Final Output ---
+            showMergedResult(canvas) {
+                const downloadSection = document.getElementById('downloadSection');
+                const mergeCanvas = document.getElementById('mergeCanvas');
+                mergeCanvas.width = canvas.width;
+                mergeCanvas.height = canvas.height;
+                mergeCanvas.getContext('2d').drawImage(canvas, 0, 0);
+                downloadSection.style.display = 'block';
+                downloadSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            generateImageMap(imagePositions) {
+                const mapName = `merged-image-map-${Date.now()}`;
+                let mapHtml = `<map name="${mapName}">\n`;
+                imagePositions.forEach((img, index) => {
+                    const [x1, y1] = [Math.round(img.targetX), Math.round(img.targetY)];
+                    const [x2, y2] = [x1 + Math.round(img.targetWidth), y1 + Math.round(img.targetHeight)];
+                    mapHtml += `  \n`;
+                    mapHtml += `  <area shape="rect" coords="${x1},${y1},${x2},${y2}" href="#" alt="Image ${index + 1}">\n`;
+                });
+                mapHtml += '</map>';
+                const usageComment = `\n`;
+                document.getElementById('imageMapCode').value = usageComment + mapHtml;
+                document.getElementById('imageMapSection').style.display = 'block';
+            }
+            
+            copyMapCode() {
+                const textarea = document.getElementById('imageMapCode');
+                navigator.clipboard.writeText(textarea.value).then(() => {
+                    const btn = document.getElementById('copyMapButton');
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = originalText; }, 1500);
+                });
+            }
+
+            downloadMergedImage() {
+                const canvas = document.getElementById('mergeCanvas');
+                const link = document.createElement('a');
+                link.download = `enhanced-merged-image-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new EnhancedImageMerger();
+        });
+    </script>
+</body>
+</html>
+
